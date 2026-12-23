@@ -44,7 +44,7 @@ reason it is pinned, so read that file first if something fails to resolve.
 
 ```bash
 ./gradlew :app:assembleDebug          # -> app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:testDebugUnitTest      # 236 tests, incl. parity against the web extension
+./gradlew :app:testDebugUnitTest      # 252 tests, incl. parity against the web extension
 ./gradlew :app:lintDebug              # 0 issues
 ```
 
@@ -83,7 +83,7 @@ break the AnkiDroid ContentProvider contract.
 The interface is a Material 3 Expressive design: indigo into violet, a round shape scale from 8dp
 to 34dp, spring-based motion, and an electric lime accent reserved for the four things it has to
 mean. Every token lives in `app/src/main/java/com/tapgerman/reader/ui/theme/`, and
-`app/src/main/res/values/strings.xml` holds all 124 user-facing strings.
+`app/src/main/res/values/strings.xml` holds all 167 user-facing strings.
 
 Two decisions worth knowing about, because both are counter-intuitive:
 
@@ -124,13 +124,13 @@ that any word was tappable.
 ## Testing
 
 ```bash
-./gradlew :app:testDebugUnitTest        # 236 tests
+./gradlew :app:testDebugUnitTest        # 252 tests
 ./gradlew :app:recordRoborazziDebug     # re-record the screenshot baselines
 ./gradlew :app:verifyRoborazziDebug     # compare against them
 ```
 
-`app/src/test/screenshots/` holds ten baselines covering the four screens in light and dark plus
-two empty states. They are committed, because a screenshot test that does not commit its images is
+`app/src/test/screenshots/` holds 23 baselines covering the screens, the lookup card and its grammar
+tables, and the reader before and after a level check. They are committed, because a screenshot test that does not commit its images is
 a test that cannot fail. Robolectric fetches its Android runtime on first run, which is why that
 run is slow and the rest are not.
 

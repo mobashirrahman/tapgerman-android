@@ -486,7 +486,7 @@
   "parseKaikkiJsonlEmpty": null,
   "parseKaikkiJsonlJunk": null,
   "knownWords": {
-    "lexiconSha256": "8ff626338f27c1b9a87b94455b1ed2fd676767defeb8b521dd18c2144de6e287",
+    "lexiconSha256": "7da3111b0ba7cf058e6ec197f021ee1ca1f6f67f2ca98b2f476a76e1efd78cd8",
     "learner": {
       "level": 1000,
       "checked": {
@@ -1130,7 +1130,7 @@
         "real": false
       },
       {
-        "word": "Witz",
+        "word": "Onkel",
         "band": 1,
         "real": true
       },
@@ -1165,12 +1165,12 @@
         "real": true
       },
       {
-        "word": "untersuchen",
+        "word": "leiten",
         "band": 2,
         "real": true
       },
       {
-        "word": "starten",
+        "word": "ruinieren",
         "band": 2,
         "real": true
       },
@@ -1185,7 +1185,7 @@
         "real": true
       },
       {
-        "word": "Gentleman",
+        "word": "liefern",
         "band": 2,
         "real": true
       },
@@ -1195,12 +1195,12 @@
         "real": false
       },
       {
-        "word": "Tunnel",
+        "word": "spenden",
         "band": 3,
         "real": true
       },
       {
-        "word": "reinlegen",
+        "word": "Huhn",
         "band": 3,
         "real": true
       },
@@ -1215,12 +1215,12 @@
         "real": true
       },
       {
-        "word": "Linie",
+        "word": "Spion",
         "band": 3,
         "real": true
       },
       {
-        "word": "Protokoll",
+        "word": "quietschen",
         "band": 4,
         "real": true
       },
@@ -1230,7 +1230,7 @@
         "real": false
       },
       {
-        "word": "Hubschrauber",
+        "word": "Bahnhof",
         "band": 4,
         "real": true
       },
@@ -1240,12 +1240,12 @@
         "real": true
       },
       {
-        "word": "Rettung",
+        "word": "hindern",
         "band": 4,
         "real": true
       },
       {
-        "word": "Bach",
+        "word": "geistig",
         "band": 4,
         "real": true
       },
@@ -1260,12 +1260,12 @@
         "real": true
       },
       {
-        "word": "Erlebnis",
+        "word": "Jahreszeit",
         "band": 5,
         "real": true
       },
       {
-        "word": "Gewerkschaft",
+        "word": "unauffällig",
         "band": 5,
         "real": true
       },
@@ -1280,22 +1280,22 @@
         "real": false
       },
       {
-        "word": "zuversichtlich",
+        "word": "Lift",
         "band": 6,
         "real": true
       },
       {
-        "word": "Prämie",
+        "word": "Mieze",
         "band": 6,
         "real": true
       },
       {
-        "word": "erbauen",
+        "word": "Crack",
         "band": 6,
         "real": true
       },
       {
-        "word": "strategisch",
+        "word": "Wiederholung",
         "band": 6,
         "real": true
       },
@@ -1305,12 +1305,12 @@
         "real": false
       },
       {
-        "word": "wochenlang",
+        "word": "unangebracht",
         "band": 6,
         "real": true
       },
       {
-        "word": "augenblicklich",
+        "word": "konkurrieren",
         "band": 7,
         "real": true
       },
@@ -1320,22 +1320,22 @@
         "real": false
       },
       {
-        "word": "Channel",
+        "word": "Wissenschaftlerin",
         "band": 7,
         "real": true
       },
       {
-        "word": "Erweiterung",
+        "word": "Tempus",
         "band": 7,
         "real": true
       },
       {
-        "word": "Storch",
+        "word": "Damentoilette",
         "band": 7,
         "real": true
       },
       {
-        "word": "zurückfallen",
+        "word": "Auflösung",
         "band": 7,
         "real": true
       }

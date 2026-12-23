@@ -98,8 +98,8 @@ class KnownWordsTest {
                 lexicon,
                 KnowledgeRecord(
                     level = o.getInt("level"),
-                    checked = checked.keySet().associateWith(checked::getBoolean),
-                    marks = marks.keySet().associateWith { marks.getString(it) == "known" },
+                    checked = checked.keys().asSequence().associateWith(checked::getBoolean),
+                    marks = marks.keys().asSequence().associateWith { marks.getString(it) == "known" },
                     ankiKnown = strings(o.getJSONObject("anki").getJSONArray("known")),
                     ankiLearning = strings(o.getJSONObject("anki").getJSONArray("learning")),
                 ),
