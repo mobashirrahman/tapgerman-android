@@ -16,6 +16,12 @@ import com.tapgerman.reader.data.DictEntry
 import com.tapgerman.reader.data.DictResult
 import com.tapgerman.reader.data.ThemeMode
 import com.tapgerman.reader.data.VocabItem
+import com.tapgerman.reader.known.CheckAnswer
+import com.tapgerman.reader.known.CheckItem
+import com.tapgerman.reader.known.Knowledge
+import com.tapgerman.reader.known.KnowledgeRecord
+import com.tapgerman.reader.known.KnownWords
+import com.tapgerman.reader.known.WordState
 import com.tapgerman.reader.library.LibraryScreen
 import com.tapgerman.reader.reader.ConjugationGrid
 import com.tapgerman.reader.dict.WordRelations
@@ -29,13 +35,17 @@ import com.tapgerman.reader.store.Settings
 import com.tapgerman.reader.data.Example
 import com.tapgerman.reader.data.InflectedForm
 import com.tapgerman.reader.data.Sense
+import com.tapgerman.reader.ui.LevelCheckUi
 import com.tapgerman.reader.ui.LookupUi
+import com.tapgerman.reader.ui.Screen
 import com.tapgerman.reader.ui.SessionWord
 import com.tapgerman.reader.ui.UiState
 import com.tapgerman.reader.ui.theme.TapGermanTheme
 import com.tapgerman.reader.util.VocabFilter
 import com.tapgerman.reader.util.VocabSort
+import com.tapgerman.reader.words.LevelCheckScreen
 import com.tapgerman.reader.words.WordListScreen
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -106,6 +116,24 @@ class AppScreenshotTest {
 
     @Test
     fun readerDark() = screen("reader-dark", ThemeMode.Dark) { Reader() }
+
+    /** After a level check: new words in violet, words being learned underlined, the rest plain. */
+    @Test
+    fun readerWithKnownWords() = screen("reader-known-words") { Reader(Fixtures.knowledge) }
+
+    @Test
+    fun readerWithKnownWordsDark() = screen("reader-known-words-dark", ThemeMode.Dark) { Reader(Fixtures.knowledge) }
+
+    @Test
+    fun levelCheck() = screen("level-check") {
+        val items = List(8) { CheckItem("Gewitter", band = 0, real = true) }
+        LevelCheckScreen(
+            check = LevelCheckUi(items, items.take(3).map { CheckAnswer(it, known = true) }, Screen.Words),
+            contentPadding = NoPadding,
+            onAnswer = {},
+            onClose = {},
+        )
+    }
 
     @Test
     fun wordsLight() = screen("words-light") { Words(Fixtures.vocab) }
@@ -258,7 +286,7 @@ private fun Library(state: UiState) = LibraryScreen(
 )
 
 @Composable
-private fun Reader() = ReaderScreen(
+private fun Reader(knowledge: Knowledge? = null) = ReaderScreen(
     article = Fixtures.article,
     settings = Settings(),
     sessionWords = listOf(
@@ -266,6 +294,8 @@ private fun Reader() = ReaderScreen(
         SessionWord("Freibetrag", "tax allowance, exemption", saved = false),
     ),
     savedWords = setOf("entlastung"),
+    knowledge = knowledge,
+    onCheckLevel = {},
     pendingJump = null,
     openLookup = null,
     contentPadding = NoPadding,
@@ -296,6 +326,7 @@ private fun Lookup(state: LookupUi) {
         onToggleAllSenses = {},
         isShowingAllSenses = false,
         onLookupWord = {},
+        wordState = WordState.New,
     )
 }
 
@@ -329,6 +360,9 @@ private fun Words(items: List<VocabItem>) = WordListScreen(
     onReopenInArticle = {},
     onExport = {},
     onBrowseLibrary = {},
+    knowledgeRecord = KnowledgeRecord(level = 1400, ankiKnown = listOf("Haus"), ankiSyncedAt = 1),
+    onCheckLevel = {},
+    onUpdateFromAnki = {},
     query = "",
     filter = VocabFilter.All,
     sort = VocabSort.Newest,
@@ -356,6 +390,11 @@ private typealias SettingsCounts = com.tapgerman.reader.nav.SettingsCounts
 
 /** Fixed states, so a screenshot never depends on real data, the network, or the clock. */
 private object Fixtures {
+
+    val knowledge: Knowledge by lazy {
+        val lexicon = File("src/main/assets/${KnownWords.LEXICON_ASSET}").useLines(block = KnownWords::parseLexicon)
+        KnownWords.build(lexicon, KnowledgeRecord(level = 1400), saved = listOf("Entlastung"))
+    }
 
     private const val URL = "https://www.spiegel.de/politik/koalition-einig-ueber-entlastungen-a-1"
 

@@ -2,6 +2,7 @@ package com.tapgerman.reader.store
 
 import com.tapgerman.reader.data.Article
 import com.tapgerman.reader.data.VocabItem
+import com.tapgerman.reader.known.KnowledgeRecord
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -17,6 +18,7 @@ class Store(private val directory: File) {
     private val articlesFile = File(directory, "articles.json")
     private val vocabFile = File(directory, "vocab.json")
     private val recentFile = File(directory, "recent-lookups.json")
+    private val knowledgeFile = File(directory, "known-words.json")
 
     init {
         directory.mkdirs()
@@ -201,17 +203,61 @@ class Store(private val directory: File) {
     @Synchronized
     fun clearRecentLookups() = writeArray(recentFile, JSONArray())
 
+    /** What the learner knows, as far as the level check, their marks and Anki have shown. */
+    @Synchronized
+    fun readKnowledge(): KnowledgeRecord {
+        val o = runCatching { JSONObject(knowledgeFile.readText(Charsets.UTF_8)) }.getOrNull()
+            ?: return KnowledgeRecord()
+        return KnowledgeRecord(
+            level = o.intOrNull("level"),
+            checkedAt = o.longOrNull("checkedAt"),
+            checked = o.booleans("checked"),
+            marks = o.booleans("marks"),
+            ankiKnown = o.strings("ankiKnown"),
+            ankiLearning = o.strings("ankiLearning"),
+            ankiSyncedAt = o.longOrNull("ankiSyncedAt"),
+        )
+    }
+
+    @Synchronized
+    fun updateKnowledge(change: (KnowledgeRecord) -> KnowledgeRecord): KnowledgeRecord {
+        val updated = change(readKnowledge())
+        val o = JSONObject().apply {
+            put("level", updated.level ?: JSONObject.NULL)
+            put("checkedAt", updated.checkedAt ?: JSONObject.NULL)
+            put("checked", JSONObject(updated.checked))
+            put("marks", JSONObject(updated.marks))
+            put("ankiKnown", JSONArray(updated.ankiKnown))
+            put("ankiLearning", JSONArray(updated.ankiLearning))
+            put("ankiSyncedAt", updated.ankiSyncedAt ?: JSONObject.NULL)
+        }
+        writeText(knowledgeFile, o.toString())
+        return updated
+    }
+
+    private fun JSONObject.booleans(key: String): Map<String, Boolean> {
+        val o = optJSONObject(key) ?: return emptyMap()
+        return o.keys().asSequence().associateWith { o.optBoolean(it) }
+    }
+
+    private fun JSONObject.strings(key: String): List<String> {
+        val array = optJSONArray(key) ?: return emptyList()
+        return (0 until array.length()).map { array.optString(it) }
+    }
+
     private fun readArray(file: File): JSONArray {
         if (!file.isFile) return JSONArray()
         return runCatching { JSONArray(file.readText(Charsets.UTF_8)) }.getOrDefault(JSONArray())
     }
 
-    private fun writeArray(file: File, array: JSONArray) {
+    private fun writeArray(file: File, array: JSONArray) = writeText(file, array.toString(2))
+
+    private fun writeText(file: File, text: String) {
         runCatching {
             val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeText(array.toString(2), Charsets.UTF_8)
+            tmp.writeText(text, Charsets.UTF_8)
             if (!tmp.renameTo(file)) {
-                file.writeText(array.toString(2), Charsets.UTF_8)
+                file.writeText(text, Charsets.UTF_8)
                 tmp.delete()
             }
         }

@@ -198,6 +198,7 @@ fun LibraryScreen(
                     ArticleCard(
                         article = article,
                         savedCount = state.vocab.count { it.sourceUrl == article.url },
+                        familiarity = state.familiarity[article.url],
                         onClick = { onOpenArticle(article) },
                         onRemove = { onRemoveArticle(article) },
                     )
@@ -356,6 +357,8 @@ private fun StatsRow(
 private fun ArticleCard(
     article: Article,
     savedCount: Int,
+    /** Share of the article's words the learner knows, or null before a level check. */
+    familiarity: Int?,
     onClick: () -> Unit,
     onRemove: () -> Unit,
 ) {
@@ -395,7 +398,12 @@ private fun ArticleCard(
                 }
 
                 Text(
-                    text = ReadingStats.relativeTime(article.retrievedAt),
+                    // On this line rather than as a fourth chip, which would not fit beside a
+                    // long domain name.
+                    text = listOfNotNull(
+                        familiarity?.let { stringResource(R.string.article_known, it) },
+                        ReadingStats.relativeTime(article.retrievedAt),
+                    ).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

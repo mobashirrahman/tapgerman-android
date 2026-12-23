@@ -48,6 +48,13 @@ data class LingoColors(
      */
     val wordHint: Color,
     /**
+     * The colour of a word the learner has yet to meet, once a level check has established that.
+     *
+     * The brand's violet rather than a step toward the accent: this is the word worth tapping, so
+     * unlike [wordHint] it is meant to be seen while reading. Known words carry no colour at all.
+     */
+    val wordNew: Color,
+    /**
      * The colour of a word that is already in the word list.
      *
      * One step further toward the accent, and underlined. Saved words are few, so a full-strength
@@ -76,6 +83,7 @@ internal val LingoLightAccent = LingoColors(
     // with a hint, which is styling, not an affordance. This is a much smaller step — noticeable
     // once you look for it, invisible while you read. Both stay above 4.5:1 on the reading surface.
     wordHint = Color(0xFF2E2A45),
+    wordNew = Color(0xFF5B3FD6),
     wordSaved = Color(0xFF5F8010),
     hairline = Color(0x14000000),
     readingSurface = Color(0xFFFDFCFF),
@@ -92,6 +100,7 @@ internal val LingoDarkAccent = LingoColors(
     onAccentContainer = Color(0xFFE8FFC4),
     // Reading text is #E8E4EE; the same two steps, in the other direction, for a dark surface.
     wordHint = Color(0xFFB6AFCC),
+    wordNew = Color(0xFFB9A8FF),
     wordSaved = Color(0xFFB6D45C),
     hairline = Color(0x1FFFFFFF),
     readingSurface = Color(0xFF101016),

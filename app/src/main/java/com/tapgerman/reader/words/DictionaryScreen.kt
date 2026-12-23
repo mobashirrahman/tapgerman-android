@@ -76,6 +76,7 @@ fun DictionaryScreen(
     onSendToAnki: () -> Unit,
     onSpeak: () -> Unit,
     onLookupWord: (String) -> Unit = {},
+    onMarkKnown: (Boolean) -> Unit = {},
 ) {
     val appBarState = rememberTopAppBarState()
     // Seeded from the loaded word, and keyed on it, so the field shows what the card below it is
@@ -198,6 +199,8 @@ fun DictionaryScreen(
                     onToggleAllSenses = { },
                     isShowingAllSenses = false,
                     onLookupWord = onLookupWord,
+                    wordState = state.lookupWordState,
+                    onMarkKnown = onMarkKnown,
                 )
             }
         }

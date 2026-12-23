@@ -484,5 +484,910 @@
     "license": "CC BY-SA 4.0"
   },
   "parseKaikkiJsonlEmpty": null,
-  "parseKaikkiJsonlJunk": null
+  "parseKaikkiJsonlJunk": null,
+  "knownWords": {
+    "lexiconSha256": "8ff626338f27c1b9a87b94455b1ed2fd676767defeb8b521dd18c2144de6e287",
+    "learner": {
+      "level": 1000,
+      "checked": {
+        "Gewitter": true,
+        "Vertrag": false
+      },
+      "marks": {
+        "Quantenphysik": "known",
+        "Haus": "new",
+        "Freibetrag": "known",
+        "Rückflug": "new"
+      },
+      "saved": [
+        "gehen",
+        "Freibetrag",
+        "Entlastung"
+      ],
+      "anki": {
+        "known": [
+          "Gemeinde"
+        ],
+        "learning": [
+          "Behörde",
+          "Kita"
+        ]
+      }
+    },
+    "tokens": [
+      {
+        "token": "ging",
+        "lemmas": [
+          "gehen"
+        ],
+        "lemmasAtStart": [
+          "gehen"
+        ],
+        "key": "gehen",
+        "state": "learning",
+        "stateAtStart": "learning"
+      },
+      {
+        "token": "Häuser",
+        "lemmas": [
+          "Haus"
+        ],
+        "lemmasAtStart": [
+          "Haus"
+        ],
+        "key": "Haus",
+        "state": "new",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "Waren",
+        "lemmas": [
+          "Ware"
+        ],
+        "lemmasAtStart": [
+          "sein"
+        ],
+        "key": "Ware",
+        "state": "new",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "waren",
+        "lemmas": [
+          "sein"
+        ],
+        "lemmasAtStart": [
+          "sein"
+        ],
+        "key": "sein",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "WAREN",
+        "lemmas": [
+          "sein",
+          "Ware"
+        ],
+        "lemmasAtStart": [
+          "sein",
+          "Ware"
+        ],
+        "key": "sein",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "geht's",
+        "lemmas": [
+          "gehen"
+        ],
+        "lemmasAtStart": [
+          "gehen"
+        ],
+        "key": "gehen",
+        "state": "learning",
+        "stateAtStart": "learning"
+      },
+      {
+        "token": "hab’",
+        "lemmas": [
+          "haben"
+        ],
+        "lemmasAtStart": [
+          "haben"
+        ],
+        "key": "haben",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "so'n",
+        "lemmas": [
+          "so"
+        ],
+        "lemmasAtStart": [
+          "so"
+        ],
+        "key": "so",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Sie",
+        "lemmas": [
+          "ich"
+        ],
+        "lemmasAtStart": [
+          "ich"
+        ],
+        "key": "ich",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "sie",
+        "lemmas": [
+          "ich"
+        ],
+        "lemmasAtStart": [
+          "ich"
+        ],
+        "key": "ich",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Essen",
+        "lemmas": [
+          "Essen"
+        ],
+        "lemmasAtStart": [
+          "essen"
+        ],
+        "key": "Essen",
+        "state": "new",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "essen",
+        "lemmas": [
+          "essen"
+        ],
+        "lemmasAtStart": [
+          "essen"
+        ],
+        "key": "essen",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "einen",
+        "lemmas": [
+          "ein",
+          "einen"
+        ],
+        "lemmasAtStart": [
+          "ein",
+          "einen"
+        ],
+        "key": "einen",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Freibetrags",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "Freibetrags",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Freibeträge",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "Freibeträge",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Freibeträgen",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "Freibeträgen",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Rückflüge",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "Rückflüge",
+        "state": "new",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "Quantenphysik",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "Quantenphysik",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Gewitters",
+        "lemmas": [
+          "Gewitter"
+        ],
+        "lemmasAtStart": [
+          "Gewitter"
+        ],
+        "key": "Gewitter",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Vertrags",
+        "lemmas": [
+          "Vertrag"
+        ],
+        "lemmasAtStart": [
+          "Vertrag"
+        ],
+        "key": "Vertrag",
+        "state": "new",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "Behörden",
+        "lemmas": [
+          "Behörde"
+        ],
+        "lemmasAtStart": [
+          "Behörde"
+        ],
+        "key": "Behörde",
+        "state": "learning",
+        "stateAtStart": "learning"
+      },
+      {
+        "token": "Gemeinden",
+        "lemmas": [
+          "Gemeinde"
+        ],
+        "lemmasAtStart": [
+          "gemeinden"
+        ],
+        "key": "Gemeinde",
+        "state": "known",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "Berlin",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "Berlin",
+        "state": "unrated",
+        "stateAtStart": "unrated"
+      },
+      {
+        "token": "Müller",
+        "lemmas": [
+          "Müller"
+        ],
+        "lemmasAtStart": [
+          "Müller"
+        ],
+        "key": "Müller",
+        "state": "new",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "2026",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "2026",
+        "state": "unrated",
+        "stateAtStart": "unrated"
+      },
+      {
+        "token": "½",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "½",
+        "state": "unrated",
+        "stateAtStart": "unrated"
+      },
+      {
+        "token": "a",
+        "lemmas": [
+          "a"
+        ],
+        "lemmasAtStart": [
+          "a"
+        ],
+        "key": "a",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Blorptag",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "Blorptag",
+        "state": "new",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "Straße",
+        "lemmas": [
+          "Straße"
+        ],
+        "lemmasAtStart": [
+          "Straße"
+        ],
+        "key": "Straße",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "STRASSE",
+        "lemmas": [
+          "Straße"
+        ],
+        "lemmasAtStart": [
+          "Straße"
+        ],
+        "key": "Straße",
+        "state": "known",
+        "stateAtStart": "known"
+      },
+      {
+        "token": "Übung",
+        "lemmas": [
+          "Übung"
+        ],
+        "lemmasAtStart": [
+          "Übung"
+        ],
+        "key": "Übung",
+        "state": "new",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "zurückgegangen",
+        "lemmas": [
+          "zurückgehen"
+        ],
+        "lemmasAtStart": [
+          "zurückgehen"
+        ],
+        "key": "zurückgehen",
+        "state": "new",
+        "stateAtStart": "new"
+      },
+      {
+        "token": "",
+        "lemmas": [],
+        "lemmasAtStart": [],
+        "key": "",
+        "state": "unrated",
+        "stateAtStart": "unrated"
+      }
+    ],
+    "sentences": [
+      {
+        "text": "Die Gemeinde baut ein neues Haus.",
+        "words": [
+          [
+            "Die",
+            "known"
+          ],
+          [
+            "Gemeinde",
+            "known"
+          ],
+          [
+            "baut",
+            "known"
+          ],
+          [
+            "ein",
+            "known"
+          ],
+          [
+            "neues",
+            "known"
+          ],
+          [
+            "Haus",
+            "new"
+          ]
+        ],
+        "percent": 83,
+        "newCount": 1
+      },
+      {
+        "text": "Waren die Waren teuer? Waren im Lager gibt es genug.",
+        "words": [
+          [
+            "Waren",
+            "known"
+          ],
+          [
+            "die",
+            "known"
+          ],
+          [
+            "Waren",
+            "new"
+          ],
+          [
+            "teuer",
+            "new"
+          ],
+          [
+            "Waren",
+            "known"
+          ],
+          [
+            "im",
+            "known"
+          ],
+          [
+            "Lager",
+            "new"
+          ],
+          [
+            "gibt",
+            "known"
+          ],
+          [
+            "es",
+            "known"
+          ],
+          [
+            "genug",
+            "known"
+          ]
+        ],
+        "percent": 70,
+        "newCount": 3
+      },
+      {
+        "text": "Er sagte: „Essen wir heute zusammen?“ Dann ging er.",
+        "words": [
+          [
+            "Er",
+            "known"
+          ],
+          [
+            "sagte",
+            "known"
+          ],
+          [
+            "Essen",
+            "known"
+          ],
+          [
+            "wir",
+            "known"
+          ],
+          [
+            "heute",
+            "known"
+          ],
+          [
+            "zusammen",
+            "known"
+          ],
+          [
+            "Dann",
+            "known"
+          ],
+          [
+            "ging",
+            "learning"
+          ],
+          [
+            "er",
+            "known"
+          ]
+        ],
+        "percent": 89,
+        "newCount": 0
+      },
+      {
+        "text": "Die Entlastung gilt ab 2026 – auch in Berlin.",
+        "words": [
+          [
+            "Die",
+            "known"
+          ],
+          [
+            "Entlastung",
+            "learning"
+          ],
+          [
+            "gilt",
+            "new"
+          ],
+          [
+            "ab",
+            "known"
+          ],
+          [
+            "2026",
+            "unrated"
+          ],
+          [
+            "auch",
+            "known"
+          ],
+          [
+            "in",
+            "known"
+          ],
+          [
+            "Berlin",
+            "unrated"
+          ]
+        ],
+        "percent": 67,
+        "newCount": 1
+      },
+      {
+        "text": "Der Freibetrag steigt.\nBehörden prüfen die Anträge der Steuerpflichtigen.",
+        "words": [
+          [
+            "Der",
+            "known"
+          ],
+          [
+            "Freibetrag",
+            "known"
+          ],
+          [
+            "steigt",
+            "known"
+          ],
+          [
+            "Behörden",
+            "learning"
+          ],
+          [
+            "prüfen",
+            "new"
+          ],
+          [
+            "die",
+            "known"
+          ],
+          [
+            "Anträge",
+            "new"
+          ],
+          [
+            "der",
+            "known"
+          ],
+          [
+            "Steuerpflichtigen",
+            "new"
+          ]
+        ],
+        "percent": 56,
+        "newCount": 3
+      },
+      {
+        "text": "2026",
+        "words": [
+          [
+            "2026",
+            "unrated"
+          ]
+        ],
+        "percent": null,
+        "newCount": 0
+      },
+      {
+        "text": "",
+        "words": [],
+        "percent": null,
+        "newCount": 0
+      }
+    ],
+    "levelCheck": [
+      {
+        "word": "verrücken",
+        "band": 0,
+        "real": true
+      },
+      {
+        "word": "wenig",
+        "band": 0,
+        "real": true
+      },
+      {
+        "word": "spät",
+        "band": 0,
+        "real": true
+      },
+      {
+        "word": "dürfen",
+        "band": 0,
+        "real": true
+      },
+      {
+        "word": "Leute",
+        "band": 0,
+        "real": true
+      },
+      {
+        "word": "Pflenke",
+        "band": 0,
+        "real": false
+      },
+      {
+        "word": "Witz",
+        "band": 1,
+        "real": true
+      },
+      {
+        "word": "Arzt",
+        "band": 1,
+        "real": true
+      },
+      {
+        "word": "Idee",
+        "band": 1,
+        "real": true
+      },
+      {
+        "word": "komisch",
+        "band": 1,
+        "real": true
+      },
+      {
+        "word": "Hölfte",
+        "band": 1,
+        "real": false
+      },
+      {
+        "word": "wohnen",
+        "band": 1,
+        "real": true
+      },
+      {
+        "word": "Blume",
+        "band": 2,
+        "real": true
+      },
+      {
+        "word": "untersuchen",
+        "band": 2,
+        "real": true
+      },
+      {
+        "word": "starten",
+        "band": 2,
+        "real": true
+      },
+      {
+        "word": "kralsam",
+        "band": 2,
+        "real": false
+      },
+      {
+        "word": "anziehen",
+        "band": 2,
+        "real": true
+      },
+      {
+        "word": "Gentleman",
+        "band": 2,
+        "real": true
+      },
+      {
+        "word": "bekrolen",
+        "band": 3,
+        "real": false
+      },
+      {
+        "word": "Tunnel",
+        "band": 3,
+        "real": true
+      },
+      {
+        "word": "reinlegen",
+        "band": 3,
+        "real": true
+      },
+      {
+        "word": "Schauspieler",
+        "band": 3,
+        "real": true
+      },
+      {
+        "word": "öffentlich",
+        "band": 3,
+        "real": true
+      },
+      {
+        "word": "Linie",
+        "band": 3,
+        "real": true
+      },
+      {
+        "word": "Protokoll",
+        "band": 4,
+        "real": true
+      },
+      {
+        "word": "abflinsen",
+        "band": 4,
+        "real": false
+      },
+      {
+        "word": "Hubschrauber",
+        "band": 4,
+        "real": true
+      },
+      {
+        "word": "Chip",
+        "band": 4,
+        "real": true
+      },
+      {
+        "word": "Rettung",
+        "band": 4,
+        "real": true
+      },
+      {
+        "word": "Bach",
+        "band": 4,
+        "real": true
+      },
+      {
+        "word": "beruhen",
+        "band": 5,
+        "real": true
+      },
+      {
+        "word": "nachfragen",
+        "band": 5,
+        "real": true
+      },
+      {
+        "word": "Erlebnis",
+        "band": 5,
+        "real": true
+      },
+      {
+        "word": "Gewerkschaft",
+        "band": 5,
+        "real": true
+      },
+      {
+        "word": "Matrose",
+        "band": 5,
+        "real": true
+      },
+      {
+        "word": "schnerig",
+        "band": 5,
+        "real": false
+      },
+      {
+        "word": "zuversichtlich",
+        "band": 6,
+        "real": true
+      },
+      {
+        "word": "Prämie",
+        "band": 6,
+        "real": true
+      },
+      {
+        "word": "erbauen",
+        "band": 6,
+        "real": true
+      },
+      {
+        "word": "strategisch",
+        "band": 6,
+        "real": true
+      },
+      {
+        "word": "Wernung",
+        "band": 6,
+        "real": false
+      },
+      {
+        "word": "wochenlang",
+        "band": 6,
+        "real": true
+      },
+      {
+        "word": "augenblicklich",
+        "band": 7,
+        "real": true
+      },
+      {
+        "word": "verstolgen",
+        "band": 7,
+        "real": false
+      },
+      {
+        "word": "Channel",
+        "band": 7,
+        "real": true
+      },
+      {
+        "word": "Erweiterung",
+        "band": 7,
+        "real": true
+      },
+      {
+        "word": "Storch",
+        "band": 7,
+        "real": true
+      },
+      {
+        "word": "zurückfallen",
+        "band": 7,
+        "real": true
+      }
+    ],
+    "estimates": [
+      {
+        "upTo": 0,
+        "guesses": [],
+        "level": 100,
+        "finished": true,
+        "finishedHalfway": true
+      },
+      {
+        "upTo": 3,
+        "guesses": [],
+        "level": 1300,
+        "finished": true,
+        "finishedHalfway": false
+      },
+      {
+        "upTo": 5,
+        "guesses": [
+          0,
+          4
+        ],
+        "level": 3500,
+        "finished": true,
+        "finishedHalfway": false
+      },
+      {
+        "upTo": 8,
+        "guesses": [],
+        "level": 13000,
+        "finished": false,
+        "finishedHalfway": false
+      },
+      {
+        "upTo": 8,
+        "guesses": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "level": 100,
+        "finished": false,
+        "finishedHalfway": false
+      }
+    ]
+  }
 }
