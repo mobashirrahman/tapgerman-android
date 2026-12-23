@@ -3,6 +3,7 @@ package com.tapgerman.reader.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.tapgerman.reader.anki.AnkiDroid
 import com.tapgerman.reader.anki.AnkiSaver
 import com.tapgerman.reader.anki.NoteIdentity
 import com.tapgerman.reader.anki.TsvExport
@@ -18,6 +19,12 @@ import com.tapgerman.reader.audio.AudioCache
 import com.tapgerman.reader.audio.WordSpeaker
 import com.tapgerman.reader.dict.KaikkiClient
 import com.tapgerman.reader.dict.LemmaResolver
+import com.tapgerman.reader.known.CheckAnswer
+import com.tapgerman.reader.known.CheckItem
+import com.tapgerman.reader.known.Knowledge
+import com.tapgerman.reader.known.KnowledgeRecord
+import com.tapgerman.reader.known.KnownWords
+import com.tapgerman.reader.known.WordState
 import com.tapgerman.reader.store.Settings
 import com.tapgerman.reader.store.SettingsStore
 import com.tapgerman.reader.store.Store
@@ -25,6 +32,8 @@ import com.tapgerman.reader.text.GermanTokenizer
 import com.tapgerman.reader.util.VocabFilter
 import com.tapgerman.reader.util.VocabSort
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,8 +44,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** The destinations. [Reader] and [Dictionary] are pushed levels, not tabs. */
-enum class Screen { Library, Reader, Words, Dictionary, Settings }
+/** The destinations. [Reader], [Dictionary] and [LevelCheck] are pushed levels, not tabs. */
+enum class Screen { Library, Reader, Words, Dictionary, LevelCheck, Settings }
 
 /**
  * A word on the lookup card, with whatever context it was opened from.
@@ -81,6 +90,21 @@ data class LookupUi(
     /** The character range in the article, or null when there is no article. */
     val range: IntRange?
         get() = if (start != null && end != null) start until end else null
+
+    /** What "I know this word" is about: the lemma, so that marking "ging" covers "gehen". */
+    val wordToMark: String
+        get() = result?.lemma?.takeIf { it.isNotBlank() } ?: word
+}
+
+/** A level check in progress. It ends early once the words are clearly too hard. */
+data class LevelCheckUi(
+    val items: List<CheckItem>,
+    val answers: List<CheckAnswer> = emptyList(),
+    /** Where to go afterwards: the check can be started from the word list or from an article. */
+    val returnTo: Screen,
+) {
+    val word: String get() = items[answers.size].word
+    val progress: Float get() = answers.size.toFloat() / items.size
 }
 
 /**
@@ -114,7 +138,21 @@ data class UiState(
     val undo: Undo? = null,
     /** Words looked up from the dictionary screen, most recent first. */
     val recentLookups: List<String> = emptyList(),
-)
+    /** Null until the bundled word list has been read, a moment after launch. */
+    val knowledge: Knowledge? = null,
+    val knowledgeRecord: KnowledgeRecord = KnowledgeRecord(),
+    /** Share of known words per article URL. Empty before the first level check. */
+    val familiarity: Map<String, Int> = emptyMap(),
+    val levelCheck: LevelCheckUi? = null,
+) {
+    /** How the word on the open card is judged at the moment. */
+    val lookupWordState: WordState
+        get() = if (lookup == null || knowledge == null) {
+            WordState.Unrated
+        } else {
+            KnownWords.stateOf(knowledge, lookup.wordToMark)
+        }
+}
 
 /** A request to open an article and highlight a word inside it. */
 data class PendingJump(
@@ -150,6 +188,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _expandedSenses = MutableStateFlow<Set<String>>(emptySet())
     val expandedSenses: StateFlow<Set<String>> = _expandedSenses.asStateFlow()
 
+    /** Read once, on whichever background thread asks first. */
+    private val lexicon by lazy {
+        application.assets.open(KnownWords.LEXICON_ASSET).bufferedReader().useLines(block = KnownWords::parseLexicon)
+    }
+
+    private var knowledgeJob: Job? = null
+
     init {
         refreshLibrary()
         // Keep the deck name the UI edits and the one AnkiSaver uses in step.
@@ -168,6 +213,112 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 store.listArticles() to store.listVocab()
             }
             _state.update { it.copy(library = library, vocab = vocab) }
+            refreshKnowledge()
+        }
+    }
+
+    // --- Known words ---------------------------------------------------------------------
+
+    private fun refreshKnowledge() {
+        // A newer change supersedes one still being worked out.
+        knowledgeJob?.cancel()
+        knowledgeJob = viewModelScope.launch {
+            val (vocab, library) = _state.value.let { it.vocab to it.library }
+            val (record, knowledge) = withContext(Dispatchers.Default) {
+                val record = store.readKnowledge()
+                val saved = vocab.filter { it.languageCode == "de" }.map { it.lemma.ifBlank { it.word } }
+                record to KnownWords.build(lexicon, record, saved)
+            }
+            _state.update { it.copy(knowledge = knowledge, knowledgeRecord = record) }
+            if (!knowledge.calibrated) return@launch
+            val familiarity = withContext(Dispatchers.Default) {
+                library.mapNotNull { article ->
+                    ensureActive()
+                    KnownWords.score(knowledge, article.paragraphs.joinToString("\n")).percent?.let { article.url to it }
+                }.toMap()
+            }
+            _state.update { it.copy(familiarity = familiarity) }
+        }
+    }
+
+    /** "I know this word", or its opposite. The estimate starts out rough, so correcting it is one tap. */
+    fun markLookupWord(known: Boolean) {
+        val word = _state.value.lookup?.wordToMark ?: return
+        viewModelScope.launch {
+            withContext(Dispatchers.Default) {
+                val key = KnownWords.evidenceKey(lexicon, word)
+                store.updateKnowledge { it.copy(marks = it.marks + (key to known)) }
+            }
+            refreshKnowledge()
+        }
+    }
+
+    /** Saving a word means it needed looking up, so it withdraws an earlier "I know this word". */
+    private fun storeWord(item: VocabItem) {
+        store.saveVocab(item)
+        val key = KnownWords.evidenceKey(lexicon, item.lemma.ifBlank { item.word })
+        store.updateKnowledge { it.copy(marks = it.marks - key) }
+    }
+
+    fun startLevelCheck() {
+        val returnTo = _state.value.screen
+        viewModelScope.launch {
+            val items = withContext(Dispatchers.Default) { KnownWords.makeLevelCheck(lexicon) }
+            _state.update {
+                it.copy(screen = Screen.LevelCheck, lookup = null, levelCheck = LevelCheckUi(items, returnTo = returnTo))
+            }
+        }
+    }
+
+    fun answerLevelCheck(known: Boolean) {
+        val check = _state.value.levelCheck ?: return
+        val answers = check.answers + CheckAnswer(check.items[check.answers.size], known)
+        if (answers.size < check.items.size && !KnownWords.isCheckFinished(answers)) {
+            _state.update { it.copy(levelCheck = check.copy(answers = answers)) }
+            return
+        }
+        closeLevelCheck()
+        val level = KnownWords.estimateLevel(answers)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                store.updateKnowledge { record ->
+                    record.copy(
+                        level = level,
+                        checkedAt = System.currentTimeMillis(),
+                        checked = answers.filter { it.item.real }.associate { it.item.word to it.known },
+                    )
+                }
+            }
+            refreshKnowledge()
+            showMessage(UiText.of(R.string.knowledge_level, level))
+        }
+    }
+
+    fun closeLevelCheck() = _state.update {
+        it.copy(screen = it.levelCheck?.returnTo ?: Screen.Words, levelCheck = null)
+    }
+
+    /** Counts the learner's own TapGerman cards in AnkiDroid as known or learning. */
+    fun updateKnowledgeFromAnki() {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) { AnkiDroid.readKnowledge(getApplication<Application>()) }
+            when (outcome) {
+                is AnkiDroid.AnkiResult.Ok -> {
+                    val anki = outcome.value
+                    withContext(Dispatchers.IO) {
+                        store.updateKnowledge {
+                            it.copy(
+                                ankiKnown = anki.known,
+                                ankiLearning = anki.learning,
+                                ankiSyncedAt = System.currentTimeMillis(),
+                            )
+                        }
+                    }
+                    refreshKnowledge()
+                    showMessage(UiText.of(R.string.knowledge_anki_counts, anki.known.size, anki.learning.size))
+                }
+                is AnkiDroid.AnkiResult.Failed -> showMessage(UiText.Raw(outcome.message))
+            }
         }
     }
 
@@ -494,7 +645,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val item = card.toItem(article)
 
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { store.saveVocab(item) }
+            withContext(Dispatchers.IO) { storeWord(item) }
             refreshLibrary()
             markSessionWord(saved = true)
             _state.update {
@@ -509,7 +660,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val item = card.toItem(article, sentToAnkiAt = System.currentTimeMillis())
 
         viewModelScope.launch {
-            withContext(Dispatchers.IO) { store.saveVocab(item) }
+            withContext(Dispatchers.IO) { storeWord(item) }
             refreshLibrary()
             val outcome = withContext(Dispatchers.IO) {
                 AnkiSaver.save(getApplication<Application>(), item, _state.value.deckName)
@@ -543,7 +694,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // the word list claiming a card exists that does not.
             if (outcome !is AnkiSaver.SaveOutcome.Failed) {
                 withContext(Dispatchers.IO) {
-                    store.saveVocab(item.copy(sentToAnkiAt = System.currentTimeMillis()))
+                    storeWord(item.copy(sentToAnkiAt = System.currentTimeMillis()))
                 }
                 refreshLibrary()
             }

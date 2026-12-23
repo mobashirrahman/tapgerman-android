@@ -68,6 +68,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.tapgerman.reader.data.Article
+import com.tapgerman.reader.known.Knowledge
+import com.tapgerman.reader.known.KnownWords
+import com.tapgerman.reader.known.WordState
 import com.tapgerman.reader.store.Settings
 import com.tapgerman.reader.text.GermanTokenizer
 import com.tapgerman.reader.ui.LookupUi
@@ -99,6 +102,9 @@ fun ReaderScreen(
     settings: Settings,
     sessionWords: List<SessionWord>,
     savedWords: Set<String>,
+    /** Null for the moment it takes to load after launch. */
+    knowledge: Knowledge?,
+    onCheckLevel: () -> Unit,
     pendingJump: PendingJump?,
     openLookup: LookupUi?,
     contentPadding: PaddingValues,
@@ -216,7 +222,13 @@ fun ReaderScreen(
             verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
             item(key = "header") {
-                ArticleHeader(article = article, onShowWords = { showWordsSheet = true })
+                ArticleHeader(
+                    article = article,
+                    knowledge = knowledge,
+                    highlighting = settings.highlightTappableWords,
+                    onCheckLevel = onCheckLevel,
+                    onShowWords = { showWordsSheet = true },
+                )
             }
 
             itemsIndexed(
@@ -229,6 +241,7 @@ fun ReaderScreen(
                     bodyColor = lingo.onReadingSurface,
                     showHint = settings.highlightTappableWords,
                     savedWords = savedWords,
+                    knowledge = knowledge,
                     // Held for as long as this word's card is open, not just for the duration of
                     // the tap. The card is a popup beside the word, and for a reader looking at a
                     // whole sentence there is nothing else in it that says *which* word it is
@@ -239,6 +252,7 @@ fun ReaderScreen(
                         ?.takeIf { it.paragraphIndex == index }
                         ?.range,
                     hintColor = lingo.wordHint,
+                    newColor = lingo.wordNew,
                     savedColor = lingo.wordSaved,
                     pressedBackground = lingo.accent,
                     pressedColor = lingo.onAccent,
@@ -273,7 +287,18 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun ArticleHeader(article: Article, onShowWords: () -> Unit) {
+private fun ArticleHeader(
+    article: Article,
+    knowledge: Knowledge?,
+    highlighting: Boolean,
+    onCheckLevel: () -> Unit,
+    onShowWords: () -> Unit,
+) {
+    val calibrated = knowledge?.takeIf { it.calibrated }
+    val score = remember(article.paragraphs, calibrated) {
+        calibrated?.let { KnownWords.score(it, article.paragraphs.joinToString("\n")) }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         if (article.byline.isNotBlank()) {
             Text(
@@ -306,6 +331,17 @@ private fun ArticleHeader(article: Article, onShowWords: () -> Unit) {
             )
         }
 
+        score?.percent?.let { percent ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                MetaChip(
+                    text = stringResource(R.string.article_known, percent),
+                    containerColor = LingoTheme.colors.accentContainer,
+                    contentColor = LingoTheme.colors.onAccentContainer,
+                )
+                MetaChip(text = pluralStringResource(R.plurals.article_new_words, score.newCount, score.newCount))
+            }
+        }
+
         // The affordance stated outright, once, at the top of the article rather than buried in a
         // footer where the pre-redesign version put a URL it had already shown twice.
         Row(
@@ -319,7 +355,9 @@ private fun ArticleHeader(article: Article, onShowWords: () -> Unit) {
                 tint = LingoTheme.colors.accent,
             )
             Text(
-                text = stringResource(R.string.reader_hint),
+                text = stringResource(
+                    if (calibrated != null && highlighting) R.string.reader_hint_known else R.string.reader_hint,
+                ),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -329,6 +367,14 @@ private fun ArticleHeader(article: Article, onShowWords: () -> Unit) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(Space.xs))
             Text(stringResource(R.string.reader_words_here))
+        }
+
+        // Before a level check nothing here can say which words are new, so offer the check where
+        // the answer is wanted.
+        if (knowledge != null && calibrated == null) {
+            FilledTonalButton(onClick = onCheckLevel) {
+                Text(stringResource(R.string.reader_check_level))
+            }
         }
     }
 }
@@ -362,14 +408,16 @@ private fun ArticleFooter(article: Article) {
  *
  * Three tiers, and the third is the one that earns its place:
  *
- * 1. **Tappable** — the reading colour walked a tenth of the way toward the accent. Quiet enough to
+ * 1. **New** — after a level check, a word the learner is not known to know, in violet. Words they
+ *    do know are left as plain text, so what stands out is what is worth tapping. Until the check
+ *    every word is merely shown to be **tappable**: the reading colour walked a tenth of the way toward the accent. Quiet enough to
  *    read straight through, distinct enough to notice once. Carried by colour rather than by an
  *    underline because `SpanStyle` in Compose 1.11 has no `textDecorationColor`, so an underline
  *    always takes its span's text colour; underlining every word at full strength is a wall of
  *    noise, not a hint. Switchable in Settings.
- * 2. **Saved** — the same walk, a quarter of the way, and underlined. Saved words are few, so a
- *    full-strength underline costs nothing, and this tier is *information*: a second read of an
- *    article shows you what you collected the first time.
+ * 2. **Learning** — the same walk, a quarter of the way, and underlined. These are saved words in
+ *    any inflection and young Anki cards. They are few, so a full-strength underline costs nothing,
+ *    and this tier is *information*: a second read of an article shows you what you collected.
  * 3. **Pressed** — a filled accent highlight with a haptic tick on press. A tap with no feedback is
  *    indistinguishable from a tap that missed, which is the failure that made the pre-redesign
  *    interaction feel broken even when it worked.
@@ -388,8 +436,10 @@ private fun TappableParagraph(
     bodyColor: Color,
     showHint: Boolean,
     savedWords: Set<String>,
+    knowledge: Knowledge?,
     activeRange: IntRange?,
     hintColor: Color,
+    newColor: Color,
     savedColor: Color,
     pressedBackground: Color,
     pressedColor: Color,
@@ -398,24 +448,31 @@ private fun TappableParagraph(
     onLongPress: (String) -> Unit,
 ) {
     val spans = remember(text) { GermanTokenizer.words(text) }
+    // Parallel to `spans`, or null while the word list is still loading.
+    val states = remember(text, knowledge) {
+        knowledge?.let { known -> KnownWords.score(known, text).words.map { it.state } }
+    }
     val haptic = LocalHapticFeedback.current
     // Transient, while the finger is down. `activeRange` covers the longer window.
     var pressed by remember(text) { mutableStateOf<IntRange?>(null) }
     val lit: IntRange? = pressed ?: activeRange
 
-    val annotated = remember(text, spans, lit, showHint, savedWords, hintColor, savedColor) {
+    val calibrated = knowledge?.calibrated == true
+    val annotated = remember(text, spans, states, lit, showHint, savedWords, hintColor, newColor, savedColor) {
         buildAnnotatedString {
             var cursor = 0
-            for (span in spans) {
+            spans.forEachIndexed { index, span ->
                 if (span.start > cursor) append(text.substring(cursor, span.start))
 
                 val isPressed = lit?.let { span.start <= it.last && span.end > it.first } == true
-                val isSaved = span.text.lowercase() in savedWords
+                val state = states?.get(index)
+                val isLearning = if (state == null) span.text.lowercase() in savedWords else state == WordState.Learning
 
                 val spanStyle = when {
                     isPressed -> SpanStyle(background = pressedBackground, color = pressedColor)
-                    isSaved -> SpanStyle(color = savedColor, textDecoration = TextDecoration.Underline)
-                    showHint -> SpanStyle(color = hintColor)
+                    isLearning -> SpanStyle(color = savedColor, textDecoration = TextDecoration.Underline)
+                    showHint && calibrated && state == WordState.New -> SpanStyle(color = newColor)
+                    showHint && !calibrated -> SpanStyle(color = hintColor)
                     else -> SpanStyle(color = bodyColor)
                 }
 

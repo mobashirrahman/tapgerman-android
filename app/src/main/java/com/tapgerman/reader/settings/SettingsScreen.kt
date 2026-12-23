@@ -330,6 +330,11 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Text(
+                            text = stringResource(R.string.attribution_lexicon),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         TextButton(
                             onClick = onShowLicences,
                             contentPadding = PaddingValues(horizontal = Space.sm),

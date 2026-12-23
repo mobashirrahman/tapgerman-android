@@ -45,6 +45,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tapgerman.reader.data.VocabItem
+import com.tapgerman.reader.known.KnowledgeRecord
 import com.tapgerman.reader.ui.components.EmptyState
 import com.tapgerman.reader.ui.components.LingoCard
 import com.tapgerman.reader.ui.components.MetaChip
@@ -85,6 +86,9 @@ fun WordListScreen(
     onExport: () -> Unit,
     onBrowseLibrary: () -> Unit,
     onOpenDictionary: () -> Unit,
+    knowledgeRecord: KnowledgeRecord,
+    onCheckLevel: () -> Unit,
+    onUpdateFromAnki: () -> Unit,
     query: String = "",
     filter: VocabFilter = VocabFilter.All,
     sort: VocabSort = VocabSort.Newest,
@@ -156,6 +160,14 @@ fun WordListScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
+            item(key = "knowledge") {
+                KnowledgeCard(
+                    record = knowledgeRecord,
+                    onCheckLevel = onCheckLevel,
+                    onUpdateFromAnki = onUpdateFromAnki,
+                )
+            }
+
             if (vocab.isNotEmpty()) {
                 item(key = "search") {
                     OutlinedTextField(

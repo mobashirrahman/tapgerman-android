@@ -44,7 +44,7 @@ reason it is pinned, so read that file first if something fails to resolve.
 
 ```bash
 ./gradlew :app:assembleDebug          # -> app/build/outputs/apk/debug/app-debug.apk
-./gradlew :app:testDebugUnitTest      # 236 tests, incl. parity against the web extension
+./gradlew :app:testDebugUnitTest      # 252 tests, incl. parity against the web extension
 ./gradlew :app:lintDebug              # 0 issues
 ```
 
@@ -83,7 +83,7 @@ break the AnkiDroid ContentProvider contract.
 The interface is a Material 3 Expressive design: indigo into violet, a round shape scale from 8dp
 to 34dp, spring-based motion, and an electric lime accent reserved for the four things it has to
 mean. Every token lives in `app/src/main/java/com/tapgerman/reader/ui/theme/`, and
-`app/src/main/res/values/strings.xml` holds all 124 user-facing strings.
+`app/src/main/res/values/strings.xml` holds all 167 user-facing strings.
 
 Two decisions worth knowing about, because both are counter-intuitive:
 
@@ -115,23 +115,24 @@ have their OFL text shipped in `res/raw/` and reachable from **Settings → Abou
 `ui/nav/AppShell.kt` holds the shell — three tabs, the reader pushed on top, and `AnimatedContent`
 transitions. One package per destination: `library/`, `reader/`, `words/`, `settings/`.
 
-The one interaction that matters most is in `reader/ReaderScreen.kt`: every word carries a subtle
-tint, the word already in your list is tinted further and underlined, and the word under your
+The one interaction that matters most is in `reader/ReaderScreen.kt`: words that are new to you are
+violet, words you are learning are green and underlined (before the first level check, every word
+carries a subtle tint instead), and the word under your
 finger gets a filled highlight with a haptic tick. Before the redesign, nothing at all indicated
 that any word was tappable.
 
 ## Testing
 
 ```bash
-./gradlew :app:testDebugUnitTest        # 236 tests
+./gradlew :app:testDebugUnitTest        # 252 tests
 ./gradlew :app:recordRoborazziDebug     # re-record the screenshot baselines
 ./gradlew :app:verifyRoborazziDebug     # compare against them
 ```
 
-`app/src/test/screenshots/` holds ten baselines covering the four screens in light and dark plus
-two empty states. They are committed, because a screenshot test that does not commit its images is
-a test that cannot fail. Robolectric fetches its Android runtime on first run, which is why that
-run is slow and the rest are not.
+`app/src/test/screenshots/` holds 23 baselines covering the screens, the lookup card and its grammar
+tables, and the reader before and after a level check. They are committed, because a screenshot test
+that does not commit its images is a test that cannot fail. Robolectric fetches its Android runtime on
+first run, which is why that run is slow and the rest are not.
 
 `tools/render_icon.py` rasterises the launcher icon vectors against circle, squircle and
 full-bleed masks at 512, 192, 96 and 48px, and asserts the mark fits inside Android's 33dp key
@@ -154,6 +155,21 @@ and `buildSenseTag`, and the tests below are what prove the two agree.
 
 If AnkiDroid is not installed, **Words → Export all as Anki TSV** produces the same `#separator:Tab` /
 `#html:true` / `#columns:…` file the extension exports.
+
+## Known words
+
+After a two-minute level check (**Words → Check my level**), the reader colours the words that are new
+to you, underlines the ones you are learning, and shows how much of each article you already know. Every
+word is judged by its dictionary form, so knowing *gehen* covers *ging*. The strongest evidence wins:
+
+1. words you mark with **I know this word** on the lookup card
+2. TapGerman cards with an interval of 21 days or more, after **Words → Update from Anki**
+3. saved words and younger cards, which count as learning
+4. words you mark as unknown, here or in the level check
+5. how common the word is, against the vocabulary size the level check estimated
+
+Names, numbers and foreign words are never counted. A split verb such as *ruft … an* counts as *rufen*,
+and a rare name or compound missing from the 20,000-lemma list counts as new until you say otherwise.
 
 ## Dictionary
 
@@ -191,6 +207,7 @@ from memory — they are generated from the extension and asserted against it:
 | Note type CSS and card templates | `extension/src/anki.js` | `AnkiTemplates.kt` is **generated** from it |
 | `normalizeLookupWord`, `buildKaikkiUrl`, `parseKaikkiJsonl` | `extension/src/dictionary.js` | `KaikkiParserTest` against `goldens.json` |
 | TSV export preamble and columns | `extension/popup.js` | `AnkiCardsTest` |
+| Which words count as known, learning or new; the level check; the bundled lexicon | `extension/src/known-words.js`, `extension/data/de-lexicon.txt` | `KnownWordsTest` against `goldens.json` |
 | Which glosses a card carries, sense narrowing | `extension/content.js` `renderDictionary` | `LookupCardBuilderTest` |
 
 **`anki/`, `dict/`, `util/Escaping.kt` and `data/LookupCardBuilder.kt` are off limits to UI work.**
@@ -210,12 +227,12 @@ Two subtleties worth keeping in mind if you touch this code:
 ### Regenerating the shared fixtures
 
 ```bash
-node tools/generate-goldens.mjs     # runs ../tapgerman/extension/src/{anki,dictionary}.js → goldens.json
+node tools/generate-goldens.mjs     # runs ../tapgerman/extension/src/*.js → goldens.json, copies the lexicon
 node tools/generate-templates.mjs   # goldens.json → AnkiTemplates.kt
 ```
 
 Both scripts expect the `tapgerman` repository checked out as a sibling directory. Commit the
-regenerated `goldens.json` and `AnkiTemplates.kt` together so the two can never drift apart.
+regenerated `goldens.json`, `AnkiTemplates.kt` and `app/src/main/assets/de-lexicon.txt` together so the two can never drift apart.
 
 ## Privacy
 
@@ -236,6 +253,7 @@ app/src/main/java/com/tapgerman/reader/
   util/Escaping.kt            ES-compatible trim/escape/encode primitives
   util/ReadingStats.kt        word counts, reading time, search/filter/sort  (unit tested)
   text/GermanTokenizer.kt     BreakIterator word + sentence segmentation
+  known/KnownWords.kt         which words are known, learning or new  (port of known-words.js)
   dict/KaikkiParser.kt        Kaikki URL + JSONL parsing  (port of dictionary.js)
   dict/KaikkiClient.kt        fetch, bounds, TTL cache, German case ladder
   anki/NoteIdentity.kt        StableId / sense tag hashing  (port of anki.js)  — off limits
@@ -279,6 +297,8 @@ tools/                        fixture generators, icon renderer
 
 ## License
 
-MIT. Dictionary content comes from Kaikki / English Wiktionary under CC BY-SA 4.0; see the
+MIT, except `app/src/main/assets/de-lexicon.txt`, which derives from LanguageTool's german-pos-dict and
+FrequencyWords and is CC BY-SA 4.0. Dictionary content comes from Kaikki / English Wiktionary under
+CC BY-SA 4.0; see the
 [third-party notices](https://github.com/mobashirrahman/tapgerman/blob/main/THIRD_PARTY_NOTICES.md)
 in the main repository. Bundled fonts are under the SIL Open Font Licence 1.1.

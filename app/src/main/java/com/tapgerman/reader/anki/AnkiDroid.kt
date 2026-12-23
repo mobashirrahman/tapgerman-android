@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
+import org.jsoup.Jsoup
 
 /**
  * Writes cards to AnkiDroid through its flashcards ContentProvider.
@@ -48,6 +49,7 @@ object AnkiDroid {
     private const val TEMPLATE_ANSWER = "answer_format"
 
     const val DEFAULT_DECK = "TapGerman"
+    private const val MATURE_DAYS = 21
 
     /** A success-or-message outcome. Named so it cannot be confused with `kotlin.Result`. */
     sealed class AnkiResult<out T> {
@@ -186,6 +188,44 @@ object AnkiDroid {
         }
     } catch (_: Exception) {
         null
+    }
+
+    data class AnkiKnowledge(val known: List<String>, val learning: List<String>)
+
+    /**
+     * Lemmas from TapGerman's own German notes, split into known and learning. Only this note type
+     * is read, never the rest of the collection.
+     *
+     * Known means an interval of 21 days or more, which is where Anki itself calls a card mature.
+     */
+    fun readKnowledge(context: Context): AnkiResult<AnkiKnowledge> = try {
+        val notes = "note:\"${escapeSearchValue(AnkiTemplates.MODEL_NAME)}\" tag:\"language::de\""
+        val known = readLemmas(context, "$notes prop:ivl>=$MATURE_DAYS")
+        val all = readLemmas(context, notes)
+        if (known == null || all == null) {
+            AnkiResult.Failed("AnkiDroid could not be reached.")
+        } else {
+            AnkiResult.Ok(AnkiKnowledge(known.toList(), (all - known).toList()))
+        }
+    } catch (error: Exception) {
+        AnkiResult.Failed(describe(error))
+    }
+
+    private fun readLemmas(context: Context, query: String): Set<String>? {
+        val lemmaField = AnkiTemplates.FIELDS.indexOf("Lemma")
+        val surfaceField = AnkiTemplates.FIELDS.indexOf("Surface")
+        return context.contentResolver.query(NOTES_URI, arrayOf(COL_NOTE_FLDS), query, null, null)?.use { cursor ->
+            val index = cursor.getColumnIndexOrThrow(COL_NOTE_FLDS)
+            buildSet {
+                while (cursor.moveToNext()) {
+                    val fields = cursor.getString(index).orEmpty().split(FIELD_SEPARATOR)
+                    val html = fields.getOrNull(lemmaField)?.ifBlank { null } ?: fields.getOrNull(surfaceField)
+                    // Fields hold HTML, so an umlaut or an apostrophe can arrive as an entity.
+                    val lemma = Jsoup.parse(html.orEmpty()).text()
+                    if (lemma.isNotEmpty()) add(lemma)
+                }
+            }
+        }
     }
 
     fun readNoteFields(context: Context, noteId: Long): List<String>? = try {

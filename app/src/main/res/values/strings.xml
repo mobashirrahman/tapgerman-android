@@ -62,8 +62,16 @@
         <item quantity="other">%1$d words</item>
     </plurals>
 
+    <string name="article_known">%1$d%% known</string>
+    <plurals name="article_new_words">
+        <item quantity="one">%1$d new word</item>
+        <item quantity="other">%1$d new words</item>
+    </plurals>
+
     <!-- Reader -->
     <string name="reader_hint">Tap any word for its meaning. Hold to hear it.</string>
+    <string name="reader_hint_known">Coloured words are new to you, underlined ones you are learning. Tap any word for its meaning. Hold to hear it.</string>
+    <string name="reader_check_level">See which words are new to you</string>
     <string name="reader_words_here">Words in this article</string>
     <string name="reader_smaller">A−</string>
     <string name="reader_larger">A+</string>
@@ -85,6 +93,8 @@
     <string name="lookup_save">Save</string>
     <string name="lookup_saved">Saved</string>
     <string name="lookup_anki">Anki</string>
+    <string name="lookup_mark_known">I know this word</string>
+    <string name="lookup_mark_new">I don\'t know this word</string>
     <string name="lookup_no_entry">No dictionary entry for \"%1$s\".</string>
     <string name="lookup_saved_message">Saved to your word list.</string>
 
@@ -94,6 +104,22 @@
     <string name="anki_appended_short">Appended to the existing Anki card.</string>
     <string name="anki_already_present">That sentence is already on the Anki card.</string>
     <string name="anki_permission_needed">AnkiDroid\'s permission is needed to add cards.</string>
+
+    <!-- Known words and the level check -->
+    <string name="knowledge_title">Your German</string>
+    <string name="knowledge_level">You know about %1$,d of the most common German words.</string>
+    <string name="knowledge_unchecked">Assuming a basic vocabulary of %1$,d. A two-minute check makes this accurate, and shows you which words in an article are new.</string>
+    <string name="knowledge_check">Check my level</string>
+    <string name="knowledge_recheck">Check again</string>
+    <string name="knowledge_from_anki">Update from Anki</string>
+    <string name="knowledge_anki_counts">From Anki: known %1$,d, still learning %2$,d.</string>
+    <string name="knowledge_anki_permission_needed">AnkiDroid\'s permission is needed to read your TapGerman cards.</string>
+    <string name="knowledge_anki_missing">AnkiDroid is not installed on this device.</string>
+    <string name="level_title">Level check</string>
+    <string name="level_cancel">Cancel the level check</string>
+    <string name="level_question">Do you know what this word means? Some of them are made up, so only say yes if you\'re sure.</string>
+    <string name="level_yes">I know it</string>
+    <string name="level_no">I don\'t</string>
 
     <!-- Word list -->
     <string name="words_title">Words</string>
@@ -141,8 +167,8 @@
     <string name="settings_text_size">Article text size</string>
     <string name="settings_text_size_sp">%1$d sp</string>
     <string name="settings_text_sample">Das ist die höchste Zahl des Quartals.</string>
-    <string name="settings_tint_title">Tint tappable words</string>
-    <string name="settings_tint_body">Colours every word in the article slightly, so it is visible that words can be tapped. Words you have saved are tinted further and underlined.</string>
+    <string name="settings_tint_title">Colour new words</string>
+    <string name="settings_tint_body">Colours the words in an article that are new to you. Before your first level check, every word is tinted slightly instead, so it is visible that words can be tapped. Words you are learning are always underlined.</string>
     <string name="settings_anki">Anki</string>
     <string name="settings_deck">Deck name</string>
     <string name="settings_deck_body">Cards are created in this deck in AnkiDroid, which must be installed and have granted TapGerman access.</string>
@@ -174,6 +200,7 @@
          wherever the definitions are shown, so it is not localised away or hidden in an
          about screen only. -->
     <string name="attribution">Definitions: Kaikki / English Wiktionary, CC BY-SA 4.0</string>
+    <string name="attribution_lexicon">Word list: LanguageTool german-pos-dict and FrequencyWords, both CC BY-SA 4.0, merged and re-ranked</string>
     <string name="licence_fonts">Typefaces: Literata and Inter, both under the SIL Open Font Licence 1.1.</string>
     <string name="licences_title">Font licences</string>
 

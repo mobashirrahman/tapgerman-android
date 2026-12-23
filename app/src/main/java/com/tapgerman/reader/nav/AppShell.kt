@@ -57,6 +57,7 @@ import com.tapgerman.reader.ui.components.MorphingLoadingIndicator
 import com.tapgerman.reader.ui.theme.LingoTheme
 import com.tapgerman.reader.ui.theme.Space
 import com.tapgerman.reader.words.DictionaryScreen
+import com.tapgerman.reader.words.LevelCheckScreen
 import com.tapgerman.reader.words.WordListScreen
 import com.tapgerman.reader.R
 import androidx.compose.ui.res.stringResource
@@ -68,6 +69,9 @@ private enum class Tab(val screen: Screen, val labelRes: Int) {
     Words(Screen.Words, R.string.tab_words),
     Settings(Screen.Settings, R.string.tab_settings),
 }
+
+/** Levels opened on top of a tab, rather than tabs themselves. */
+private val PUSHED = setOf(Screen.Reader, Screen.Dictionary, Screen.LevelCheck)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,6 +99,13 @@ fun AppShell(
     ) { granted ->
         if (granted) model.sendLookupToAnki()
         else model.showMessage(UiText.of(R.string.anki_permission_needed))
+    }
+
+    val knowledgePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) model.updateKnowledgeFromAnki()
+        else model.showMessage(UiText.of(R.string.knowledge_anki_permission_needed))
     }
 
     // Read out here because the LaunchedEffect block below is not a composable context.
@@ -128,6 +139,7 @@ fun AppShell(
     // instead.
     BackHandler(enabled = state.screen == Screen.Reader) { model.closeArticle() }
     BackHandler(enabled = state.screen == Screen.Dictionary) { model.closeDictionary() }
+    BackHandler(enabled = state.screen == Screen.LevelCheck) { model.closeLevelCheck() }
 
     // Read out here rather than inside transitionSpec: that lambda is not a composable
     // context, and reaching for the theme from inside it does not compile.
@@ -186,11 +198,12 @@ fun AppShell(
                 // Deeper levels slide in from the side; sibling tabs cross-fade with a slight
                 // scale, so moving between Library and Words does not read as pushing a new screen.
                 val slide = slideSpec
-                // Both pushed levels slide in from the side; tabs cross-fade between themselves.
-                if (targetState == Screen.Reader || targetState == Screen.Dictionary) {
+                // Pushed levels slide in from the side; tabs cross-fade between themselves. The level
+                // check can be opened from the reader, and is then the deeper of the two.
+                if (targetState in PUSHED && initialState != Screen.LevelCheck) {
                     (slideInHorizontally(slide) { it / 6 } + fadeIn(tween(220)))
                         .togetherWith(fadeOut(tween(160)))
-                } else if (initialState == Screen.Reader || initialState == Screen.Dictionary) {
+                } else if (initialState in PUSHED) {
                     fadeIn(tween(220))
                         .togetherWith(slideOutHorizontally(slide) { it / 6 } + fadeOut(tween(180)))
                 } else {
@@ -227,6 +240,8 @@ fun AppShell(
                                 .filter { it.sourceUrl == article.url }
                                 .map { it.word.lowercase() }
                                 .toSet(),
+                            knowledge = state.knowledge,
+                            onCheckLevel = model::startLevelCheck,
                             pendingJump = state.pendingJump,
                             openLookup = state.lookup,
                             contentPadding = padding,
@@ -260,7 +275,34 @@ fun AppShell(
                     onExport = onExportTsv,
                     onBrowseLibrary = model::openLibrary,
                     onOpenDictionary = model::openDictionary,
+                    knowledgeRecord = state.knowledgeRecord,
+                    onCheckLevel = model::startLevelCheck,
+                    onUpdateFromAnki = {
+                        // Without AnkiDroid there is no permission to ask for, and the request
+                        // would be refused without a word.
+                        if (!AnkiDroid.isInstalled(context)) {
+                            model.showMessage(UiText.of(R.string.knowledge_anki_missing))
+                        } else if (AnkiDroid.hasPermission(context)) {
+                            model.updateKnowledgeFromAnki()
+                        } else {
+                            knowledgePermissionLauncher.launch(AnkiDroid.PERMISSION)
+                        }
+                    },
                 )
+
+                Screen.LevelCheck -> {
+                    // Remembered, so the last word stays put while the screen animates away.
+                    val check = remember { mutableStateOf(state.levelCheck) }
+                    state.levelCheck?.let { check.value = it }
+                    check.value?.let {
+                        LevelCheckScreen(
+                            check = it,
+                            contentPadding = padding,
+                            onAnswer = model::answerLevelCheck,
+                            onClose = model::closeLevelCheck,
+                        )
+                    }
+                }
 
                 Screen.Dictionary -> DictionaryScreen(
                     state = state,
@@ -275,6 +317,7 @@ fun AppShell(
                     },
                     onSpeak = model::speakLookupWord,
                     onLookupWord = model::openStandaloneLookup,
+                    onMarkKnown = model::markLookupWord,
                 )
 
                 Screen.Settings -> SettingsScreen(
@@ -324,6 +367,8 @@ fun AppShell(
             onToggleAllSenses = { model.toggleAllSenses(lookup.word) },
             isShowingAllSenses = expandedSenses.contains(lookup.word),
             onRecord = { model.recordSessionWord(lookup.word, lookup.chosenGloss) },
+            wordState = state.lookupWordState,
+            onMarkKnown = model::markLookupWord,
             // A related word is looked up the way a reader would look one up from the dictionary,
             // replacing the card: the point of an antonym chip is to go and read the antonym.
             onLookupWord = model::openStandaloneLookup,

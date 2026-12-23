@@ -61,6 +61,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.tapgerman.reader.data.LookupCardBuilder
 import com.tapgerman.reader.dict.Conjugation
 import com.tapgerman.reader.dict.Declension
+import com.tapgerman.reader.known.WordState
 import com.tapgerman.reader.ui.LookupUi
 import com.tapgerman.reader.ui.components.ErrorSurface
 import com.tapgerman.reader.ui.components.LingoButtonGroup
@@ -89,6 +90,8 @@ fun LookupCardHost(
     onToggleAllSenses: () -> Unit,
     isShowingAllSenses: Boolean,
     onRecord: () -> Unit,
+    wordState: WordState,
+    onMarkKnown: (Boolean) -> Unit,
     /** Looks up a related word. Opens a new card in place of this one. */
     onLookupWord: (String) -> Unit = {},
 ) {
@@ -122,6 +125,8 @@ fun LookupCardHost(
             onToggleAllSenses = onToggleAllSenses,
             isShowingAllSenses = isShowingAllSenses,
             onLookupWord = onLookupWord,
+            wordState = wordState,
+            onMarkKnown = onMarkKnown,
         )
     }
 }
@@ -163,6 +168,8 @@ internal fun LookupCard(
     onToggleAllSenses: () -> Unit,
     isShowingAllSenses: Boolean,
     onLookupWord: (String) -> Unit,
+    wordState: WordState = WordState.Unrated,
+    onMarkKnown: (Boolean) -> Unit = {},
 ) {
     // Entrance. Honours the system's animation setting: with animations off the card is simply
     // there, which is what someone who has turned them off is asking for. Read outside the
@@ -410,6 +417,20 @@ internal fun LookupCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+
+            // Not for names and numbers, which are never counted either way.
+            if (!lookup.loading && wordState != WordState.Unrated) {
+                val isKnown = wordState == WordState.Known
+                TextButton(
+                    onClick = { onMarkKnown(!isKnown) },
+                    contentPadding = PaddingValues(horizontal = Space.sm),
+                ) {
+                    Text(
+                        text = stringResource(if (isKnown) R.string.lookup_mark_new else R.string.lookup_mark_known),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
             }
 
             Spacer(Modifier.height(Space.md))
