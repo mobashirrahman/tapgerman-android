@@ -108,11 +108,11 @@
     <!-- Known words and the level check -->
     <string name="knowledge_title">Your German</string>
     <string name="knowledge_level">You know about %1$,d of the most common German words.</string>
-    <string name="knowledge_unchecked">Assuming you know the %1$,d most common words. A two-minute check makes this accurate, and shows you which words in an article are new.</string>
+    <string name="knowledge_unchecked">Assuming a basic vocabulary of %1$,d. A two-minute check makes this accurate, and shows you which words in an article are new.</string>
     <string name="knowledge_check">Check my level</string>
     <string name="knowledge_recheck">Check again</string>
     <string name="knowledge_from_anki">Update from Anki</string>
-    <string name="knowledge_anki_counts">From Anki: %1$,d known, %2$,d still learning.</string>
+    <string name="knowledge_anki_counts">From Anki: known %1$,d, still learning %2$,d.</string>
     <string name="knowledge_anki_permission_needed">AnkiDroid\'s permission is needed to read your TapGerman cards.</string>
     <string name="knowledge_anki_missing">AnkiDroid is not installed on this device.</string>
     <string name="level_title">Level check</string>

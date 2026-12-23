@@ -130,9 +130,9 @@ that any word was tappable.
 ```
 
 `app/src/test/screenshots/` holds 23 baselines covering the screens, the lookup card and its grammar
-tables, and the reader before and after a level check. They are committed, because a screenshot test that does not commit its images is
-a test that cannot fail. Robolectric fetches its Android runtime on first run, which is why that
-run is slow and the rest are not.
+tables, and the reader before and after a level check. They are committed, because a screenshot test
+that does not commit its images is a test that cannot fail. Robolectric fetches its Android runtime on
+first run, which is why that run is slow and the rest are not.
 
 `tools/render_icon.py` rasterises the launcher icon vectors against circle, squircle and
 full-bleed masks at 512, 192, 96 and 48px, and asserts the mark fits inside Android's 33dp key
